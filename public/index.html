@@ -3,563 +3,642 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RAJ MISHRA — WhatsApp Bot Controller</title>
+<title>RAJ MISHRA — WhatsApp Bot Panel</title>
 <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-        background: linear-gradient(135deg, #fff8f5 0%, #ffe4ec 50%, #fff5e1 100%);
-        background-attachment: fixed;
-        color: #4a3f3f;
-        margin: 0;
-        padding: 20px;
-        display: flex;
-        justify-content: center;
-        min-height: 100vh;
-    }
-    .container {
-        max-width: 960px; width: 100%;
-        background: #ffffff;
-        border-radius: 20px;
-        padding: 30px;
-        box-shadow: 0 10px 40px rgba(255, 107, 157, 0.15), 0 4px 12px rgba(0,0,0,0.05);
-        border: 2px solid #ffe4ec;
-    }
-    .brand {
-        text-align: center;
-        padding-bottom: 18px;
-        border-bottom: 2px dashed #ffc4d6;
-        margin-bottom: 24px;
-    }
-    .brand h1 {
-        margin: 0; font-size: 32px; letter-spacing: 2px;
-        background: linear-gradient(90deg, #ff6b9d, #ff8fab, #ffb3c6);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        background-clip: text; font-weight: 800;
-    }
-    .brand .sub {
-        color: #a88a92; font-size: 12px; letter-spacing: 3px;
-        margin-top: 6px; font-weight: 600;
-    }
-    .brand .emoji { font-size: 28px; }
-    h2 {
-        color: #d6336c; margin-top: 28px;
-        padding-left: 10px; border-left: 4px solid #ff6b9d; font-size: 18px;
-    }
-    .form-group { margin-bottom: 18px; }
-    label {
-        display: block; font-weight: 600; margin-bottom: 8px;
-        color: #7a5c68; font-size: 13px;
-    }
-    input, select, textarea {
-        width: 100%; padding: 12px 16px;
-        border: 2px solid #ffe4ec; border-radius: 10px;
-        background: #fffdfd; color: #4a3f3f;
-        font-size: 14px; transition: 0.2s;
-    }
-    input:focus, select:focus, textarea:focus {
-        border-color: #ff6b9d; outline: none;
-        box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.12);
-        background: #ffffff;
-    }
-    textarea { min-height: 110px; resize: vertical; }
-    .row { display: flex; gap: 15px; flex-wrap: wrap; }
-    .row .form-group { flex: 1; min-width: 180px; }
-    .btn {
-        background: linear-gradient(135deg, #ff6b9d, #ff8fab);
-        color: #fff; font-weight: 700; border: none;
-        cursor: pointer; padding: 13px 22px;
-        border-radius: 10px; font-size: 15px;
-        transition: 0.25s;
-        box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
-        letter-spacing: 0.5px;
-    }
-    .btn:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(255, 107, 157, 0.45);
-    }
-    .btn:disabled {
-        background: #e0d5d9; cursor: not-allowed;
-        box-shadow: none; color: #fff;
-    }
-    .btn-secondary {
-        background: #fff; color: #d6336c;
-        border: 2px solid #ffc4d6; box-shadow: none;
-    }
-    .btn-secondary:hover:not(:disabled) { background: #ffe4ec; }
-    .btn-danger {
-        background: linear-gradient(135deg, #e53935, #ff5252);
-        box-shadow: 0 4px 12px rgba(229, 57, 53, 0.3);
-    }
-    .btn-sm { padding: 8px 14px; font-size: 13px; }
-    .btn-group {
-        display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px;
-    }
-    .btn-group .btn { flex: 1; min-width: 120px; }
-    #groupListContainer {
-        background: #fffdfd; padding: 8px;
-        border-radius: 10px; max-height: 220px;
-        overflow-y: auto; margin-top: 10px;
-        border: 2px solid #ffe4ec;
-    }
-    .group-item {
-        padding: 10px 14px; cursor: pointer;
-        border-radius: 8px; transition: 0.15s;
-        border-bottom: 1px solid #fff0f5; font-size: 13px;
-    }
-    .group-item:hover { background: #fff0f5; }
-    .group-item.selected {
-        background: linear-gradient(90deg, #ffe4ec, #fff0f5);
-        border-left: 4px solid #ff6b9d; font-weight: 600;
-    }
-    #pairingCodeDisplay {
-        background: linear-gradient(135deg, #ff6b9d, #ff8fab);
-        color: #fff; font-size: 26px; text-align: center;
-        padding: 20px; border-radius: 14px; margin: 16px 0;
-        letter-spacing: 5px; font-weight: 800; display: none;
-        box-shadow: 0 8px 24px rgba(255, 107, 157, 0.35);
-        animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.02); }
-    }
-    #connectionStatus {
-        margin-top: 10px; padding: 10px 14px;
-        border-radius: 10px; font-size: 13px; font-weight: 600;
-        background: #fff8e1; border: 2px solid #ffe082;
-        color: #b47c00; transition: 0.3s;
-    }
-    #connectionStatus.connected {
-        background: #e8f5e9; border-color: #a5d6a7; color: #2e7d32;
-    }
-    .task-list { margin-top: 10px; }
-    .task-card {
-        background: #fffdfd; border: 2px solid #ffe4ec;
-        border-radius: 14px; padding: 16px; margin-bottom: 12px;
-        transition: 0.2s;
-    }
-    .task-card:hover { box-shadow: 0 6px 20px rgba(255, 107, 157, 0.15); }
-    .task-card.running { border-left: 5px solid #4caf50; }
-    .task-card.stopped { border-left: 5px solid #b0a0a5; opacity: 0.85; }
-    .task-header {
-        display: flex; justify-content: space-between;
-        align-items: center; margin-bottom: 10px;
-        flex-wrap: wrap; gap: 8px;
-    }
-    .task-id {
-        font-family: 'Courier New', monospace;
-        font-weight: 800; color: #d6336c;
-        font-size: 15px; letter-spacing: 1px;
-    }
-    .task-badge {
-        padding: 4px 12px; border-radius: 20px;
-        font-size: 11px; font-weight: 700; letter-spacing: 1px;
-    }
-    .badge-running { background: #e8f5e9; color: #2e7d32; }
-    .badge-stopped { background: #f5f5f5; color: #888; }
-    .badge-starting { background: #fff8e1; color: #b47c00; }
-    .task-info {
-        display: flex; flex-wrap: wrap; gap: 14px;
-        font-size: 13px; color: #7a5c68; margin-bottom: 12px;
-    }
-    .task-info span b { color: #4a3f3f; }
-    .task-logs {
-        background: #fffaf0; border-radius: 8px; padding: 10px;
-        max-height: 200px; overflow-y: auto;
-        font-family: 'Courier New', monospace; font-size: 12px;
-        white-space: pre-wrap; word-wrap: break-word;
-        margin-top: 10px; border: 1px solid #ffe4ec; display: none;
-    }
-    .task-logs.open { display: block; }
-    .log-container {
-        background: #fffaf0; border-radius: 12px; padding: 16px;
-        max-height: 320px; overflow-y: auto;
-        font-family: 'Courier New', monospace; font-size: 13px;
-        white-space: pre-wrap; word-wrap: break-word;
-        border: 2px solid #ffe4ec; margin-top: 10px;
-    }
-    .log-entry { padding: 3px 0; border-bottom: 1px solid #fff0f5; }
-    .log-success { color: #2e7d32; }
-    .log-error { color: #c62828; }
-    .log-warn { color: #ef6c00; }
-    .log-info { color: #1976d2; }
-    .footer {
-        margin-top: 30px; text-align: center;
-        color: #b0a0a5; font-size: 12px;
-        padding-top: 16px; border-top: 1px dashed #ffe4ec;
-    }
-    .footer b {
-        background: linear-gradient(90deg, #ff6b9d, #ff8fab);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text; font-weight: 800; letter-spacing: 1px;
-    }
-    @media (max-width: 600px) {
-        .container { padding: 18px; }
-        .row { flex-direction: column; gap: 0; }
-        .brand h1 { font-size: 22px; }
-    }
+  :root{
+    --bg:#0b0f19; --panel:#121826; --panel2:#1a2233; --border:#243049;
+    --text:#e6edf7; --muted:#8b97ad; --accent:#3b82f6; --accent2:#2563eb;
+    --success:#22c55e; --warn:#f59e0b; --error:#ef4444; --info:#38bdf8;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh;}
+  header{padding:16px 22px; background:linear-gradient(90deg,#0f172a,#1e293b);
+    border-bottom:1px solid var(--border); display:flex; align-items:center;
+    justify-content:space-between; flex-wrap:wrap; gap:12px;}
+  header h1{margin:0; font-size:20px; letter-spacing:.5px;}
+  header h1 span{color:var(--accent);}
+  .status-pill{display:inline-flex; align-items:center; gap:8px; font-size:13px;
+    padding:6px 12px; border-radius:999px; background:var(--panel2); border:1px solid var(--border);}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--error);}
+  .dot.on{background:var(--success); box-shadow:0 0 8px var(--success);}
+
+  main{display:grid; gap:18px; padding:18px;
+    grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+    max-width:1400px; margin:0 auto;}
+  .card{background:var(--panel); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px;}
+  .card h2{margin:0 0 14px; font-size:15px; font-weight:600; color:var(--accent);
+    text-transform:uppercase; letter-spacing:.6px; display:flex; align-items:center; gap:8px;}
+  label{display:block; font-size:12px; color:var(--muted); margin:10px 0 5px;}
+  input,select,textarea{width:100%; padding:10px 12px; border-radius:8px; font-size:14px;
+    background:var(--panel2); color:var(--text); border:1px solid var(--border); outline:none; font-family:inherit;}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+  textarea{resize:vertical; min-height:80px;}
+  button{cursor:pointer; padding:10px 16px; border-radius:8px; font-size:13px;
+    font-weight:600; border:none; color:#fff; background:var(--accent); transition:.15s; margin-top:10px;}
+  button:hover{background:var(--accent2);}
+  button:disabled{opacity:.5; cursor:not-allowed;}
+  button.ghost{background:var(--panel2); border:1px solid var(--border);}
+  button.ghost:hover{background:var(--border);}
+  button.danger{background:var(--error);}
+  button.danger:hover{background:#dc2626;}
+  button.success{background:var(--success);}
+  button.success:hover{background:#16a34a;}
+  button.mini-btn{padding:5px 10px; font-size:11px; margin:0;}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;}
+  .row > *{flex:1; min-width:120px;}
+  .row > button{flex:0 0 auto; margin-top:0;}
+
+  #pairingBox{display:none; margin-top:14px; padding:14px; text-align:center;
+    background:#0b2a1a; border:1px dashed var(--success); border-radius:10px;}
+  #pairingBox .code{font-family:monospace; font-size:26px; letter-spacing:4px;
+    color:var(--success); font-weight:700; margin-top:6px;}
+
+  .list{max-height:280px; overflow-y:auto; margin-top:10px; border-radius:8px;}
+  .list-item{padding:10px 12px; background:var(--panel2); border:1px solid var(--border);
+    border-radius:8px; margin-bottom:8px; display:flex;
+    justify-content:space-between; align-items:center; gap:10px;}
+  .list-item .info{flex:1; min-width:0;}
+  .list-item .name{font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .list-item .jid{font-size:11px; color:var(--muted); font-family:monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .list-item button{margin:0; padding:6px 10px; font-size:11px;}
+  .locked-tag{background:rgba(59,130,246,.15); color:var(--accent);
+    padding:2px 8px; border-radius:6px; font-size:10px; font-weight:700; letter-spacing:.5px;}
+
+  .member-item{display:flex; align-items:center; gap:10px; padding:8px 12px;
+    background:var(--panel2); border:1px solid var(--border);
+    border-radius:8px; margin-bottom:6px;}
+  .member-item input[type=checkbox]{width:18px; height:18px; flex:0 0 auto;
+    margin:0; cursor:pointer; accent-color:var(--accent);}
+  .member-item .info{flex:1; min-width:0;}
+  .member-item .name{font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .member-item .num{font-size:11px; color:var(--muted); font-family:monospace;}
+  .admin-tag{font-size:9px; color:var(--warn); margin-left:6px;
+    background:rgba(245,158,11,.15); padding:1px 6px; border-radius:4px; font-weight:700;}
+
+  #logPanel{grid-column:1/-1; background:var(--panel); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px;}
+  #logPanel h2{margin:0 0 12px; font-size:15px; color:var(--accent);
+    text-transform:uppercase; letter-spacing:.6px;}
+  #logs{background:#05080f; border:1px solid var(--border); border-radius:8px;
+    height:260px; overflow-y:auto; padding:10px; font-family:monospace;
+    font-size:12px; line-height:1.55;}
+  #logs .line{padding:2px 0; border-bottom:1px solid rgba(255,255,255,.03);}
+  #logs .ts{color:#64748b; margin-right:8px;}
+  #logs .info{color:#cbd5e1;}
+  #logs .success{color:#4ade80;}
+  #logs .warn{color:#fbbf24;}
+  #logs .error{color:#f87171;}
+
+  .task{background:var(--panel2); border:1px solid var(--border); border-radius:8px;
+    padding:10px 12px; margin-bottom:8px; font-size:12px;}
+  .task .head{display:flex; justify-content:space-between; margin-bottom:4px;}
+  .task .id{font-family:monospace; color:var(--accent); font-weight:700;}
+  .task .status{font-size:10px; text-transform:uppercase; letter-spacing:.5px; padding:2px 6px; border-radius:4px;}
+  .task .status.running{background:rgba(34,197,94,.2); color:var(--success);}
+  .task .status.paused{background:rgba(245,158,11,.2); color:var(--warn);}
+  .task .status.starting{background:rgba(245,158,11,.15); color:var(--warn);}
+  .task .meta{color:var(--muted); font-size:11px; margin-top:2px;}
+  .task .task-actions{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;}
+
+  .file-row{display:flex; gap:8px; margin-bottom:8px;}
+  .file-row input[type=file]{flex:1; padding:8px 10px; background:var(--panel2);
+    border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px;}
+  .file-row button{margin-top:0; flex:0 0 auto;}
+
+  .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.75);
+    display:flex; align-items:center; justify-content:center; z-index:1000; padding:20px;}
+  .modal-panel{background:var(--panel); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px; width:100%; max-width:560px;
+    max-height:85vh; overflow-y:auto;}
+  .modal-panel h3{margin:0 0 12px; color:var(--accent); font-size:16px;}
+
+  .muted{color:var(--muted); font-size:12px;}
+  .section-head{display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
 </style>
 </head>
 <body>
-<div class="container">
 
-    <div class="brand">
-        <div class="emoji">💗🤖💗</div>
-        <h1>RAJ MISHRA</h1>
-        <div class="sub">WHATSAPP BOT CONTROLLER</div>
+<header>
+  <h1>RAJ MISHRA <span>• WA Bot Panel</span></h1>
+  <div class="status-pill">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Disconnected</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= BOT CONNECT ================= -->
+  <section class="card">
+    <h2>🔌 Connect Bot</h2>
+    <label>Phone Number (with country code)</label>
+    <input id="phone" type="tel" placeholder="91xxxxxxxxxx" />
+    <button id="connectBtn" onclick="connectBot()">Connect / Get Pairing Code</button>
+    <button class="ghost" onclick="stopBot()" style="margin-left:6px;">Stop Bot</button>
+    <div id="pairingBox">
+      <div class="muted">Enter this code in WhatsApp → Linked Devices</div>
+      <div class="code" id="pairingCode">----</div>
     </div>
+  </section>
 
-    <div id="pairingCodeDisplay">🔑 PAIRING CODE: <span id="pairingCode"></span></div>
-
-    <h2>① Connect WhatsApp</h2>
-    <div class="form-group">
-        <label>📞 Your WhatsApp Number (with country code)</label>
-        <div style="display:flex; gap:10px;">
-            <input type="text" id="phoneNumber" placeholder="911234567890" style="flex:1;" />
-            <button class="btn" id="connectBtn" style="width:auto; white-space:nowrap;">🔌 Connect & Pair</button>
-        </div>
-        <div id="connectionStatus">⚠️ Bot not connected. Pehle pairing karo.</div>
+  <!-- ================= GROUP NAME LOCK ================= -->
+  <section class="card">
+    <h2>🔒 Group Name Lock</h2>
+    <button class="ghost" onclick="fetchGroups()">Fetch My Groups</button>
+    <div class="list" id="groupList">
+      <div class="muted">No groups loaded. Click "Fetch My Groups".</div>
     </div>
+    <div class="muted" style="margin-top:10px;">
+      Locked groups auto-revert their name within 3 seconds if changed.
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+    <h2 style="font-size:13px;margin-bottom:10px;">🔒 Currently Locked</h2>
+    <div class="list" id="lockList">
+      <div class="muted">No groups locked yet.</div>
+    </div>
+  </section>
 
-    <h2>② Select Target</h2>
+  <!-- ================= MESSAGE TASK ================= -->
+  <section class="card" style="grid-column:1/-1;">
+    <h2>📤 Message Task</h2>
+
     <div class="row">
-        <div class="form-group">
-            <label>🎯 Target Type</label>
-            <select id="targetType">
-                <option value="number">Phone Number (Inbox)</option>
-                <option value="group">WhatsApp Group</option>
-            </select>
+      <div style="flex:1; min-width:220px;">
+        <label>Select Group (auto-fetch members)</label>
+        <select id="groupSelect" onchange="onGroupSelect()">
+          <option value="">-- Select a group --</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:220px;">
+        <label>Or type Target JID manually</label>
+        <input id="targetJid" placeholder="1203630xxxxx@g.us  or  91xxxxxx@s.whatsapp.net" />
+      </div>
+    </div>
+
+    <!-- Members section -->
+    <div id="membersSection" style="display:none; margin-top:8px;">
+      <div class="section-head">
+        <div>
+          <span style="color:var(--accent); font-weight:600;">👥 Members</span>
+          <span class="muted" style="margin-left:8px;">
+            (<span id="memberCount">0</span> / <span id="totalMembers">0</span> selected)
+          </span>
         </div>
-        <div class="form-group" id="targetNumberGroup">
-            <label>📱 Target Phone Number</label>
-            <input type="text" id="targetNumber" placeholder="911234567890" />
+        <div style="display:flex; gap:8px;">
+          <button class="ghost mini-btn" onclick="selectAllMembers()">✔ Select All</button>
+          <button class="ghost mini-btn" onclick="deselectAllMembers()">✘ Deselect All</button>
         </div>
+      </div>
+      <input id="memberSearch" type="text" placeholder="🔍 Search by name or number..." 
+             oninput="filterMembers()" style="margin-bottom:8px;" />
+      <div class="list" id="membersList" style="max-height:260px;">
+        <div class="muted">Select a group to load members.</div>
+      </div>
     </div>
 
-    <div id="groupSelector" style="display:none;">
-        <div class="form-group">
-            <label>👥 Select Group</label>
-            <button class="btn btn-secondary" id="fetchGroupsBtn">🔄 Fetch My Groups</button>
-            <div id="groupListContainer"></div>
-            <input type="hidden" id="selectedGroupJid" />
-        </div>
-    </div>
+    <label style="margin-top:14px;">Prefix (optional)</label>
+    <input id="prefix" placeholder="e.g. 🔥" />
 
-    <h2>③ Messages</h2>
-    <div class="form-group">
-        <label>📝 Message Prefix</label>
-        <input type="text" id="msgPrefix" placeholder="e.g. [RAJ]" />
+    <label>Messages (one per line) — type or upload file (.txt / .csv / .json)</label>
+    <div class="file-row">
+      <input type="file" id="msgFile" accept=".txt,.csv,.json" onchange="loadMsgFile(this)" />
+      <button class="ghost mini-btn" onclick="clearFile()">Clear</button>
     </div>
-    <div class="form-group">
-        <label>📄 Message Lines (one per line)</label>
-        <textarea id="messageLines" placeholder="Hello!&#10;How are you?"></textarea>
-        <div style="margin-top:6px; font-size:13px; color:#a88a92;">
-            Or upload .txt:
-            <input type="file" id="fileUpload" accept=".txt"
-                   style="display:inline-block; width:auto; padding:6px; background:transparent; border:none;" />
-        </div>
-    </div>
-    <div class="form-group">
-        <label>⏱️ Delay between messages (seconds)</label>
-        <input type="number" id="delaySec" value="5" min="1" />
-    </div>
+    <textarea id="messages" placeholder="Hello&#10;Hi there&#10;Good morning"></textarea>
 
-    <div class="btn-group">
-        <button class="btn" id="startBtn" disabled>▶️ START SENDING</button>
-        <button class="btn btn-danger" id="stopBotBtn" style="display:none;">⏹️ STOP BOT</button>
-    </div>
+    <label>Delay between messages (seconds)</label>
+    <input id="delaySec" type="number" min="1" value="5" />
 
-    <h2>📋 Tasks</h2>
-    <div class="task-list" id="taskList">
-        <div style="color:#b0a0a5; font-size:13px; padding:10px;">No tasks yet.</div>
-    </div>
+    <button onclick="startTask()">▶ Start Task</button>
+  </section>
 
-    <h2>📜 Live Logs</h2>
-    <div class="log-container" id="logContainer"></div>
-
-    <div class="footer">
-        💗 DEVELOPED BY <b>RAJ MISHRA</b> 💗<br>
-        <span style="font-size:11px;">Health: <a href="/health" target="_blank" style="color:#ff6b9d;">/health</a></span>
+  <!-- ================= ACTIVE TASKS ================= -->
+  <section class="card" style="grid-column:1/-1;">
+    <h2>📋 Tasks (Live / Paused)</h2>
+    <div id="taskList">
+      <div class="muted">No tasks yet.</div>
     </div>
+  </section>
+
+  <!-- ================= LOGS ================= -->
+  <section id="logPanel">
+    <h2>🖥️ Live Logs</h2>
+    <div id="logs"></div>
+    <button class="ghost" onclick="document.getElementById('logs').innerHTML=''">Clear Logs</button>
+  </section>
+
+</main>
+
+<!-- ================= EDIT MENTIONS MODAL ================= -->
+<div id="editMentionsModal" class="modal-backdrop" style="display:none;">
+  <div class="modal-panel">
+    <h3 id="editMentionsTitle">Edit Mentions</h3>
+    <div id="editMentionsBody"><div class="muted">Loading...</div></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button class="ghost" onclick="closeEditMentions()">Cancel</button>
+      <button class="success" onclick="saveEditMentions()">Save Mentions</button>
+    </div>
+  </div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
+let myGroups = [];
+let lockedMap = {};
+let currentGroupMembers = [];
+let selectedMembers = new Set();
+let allTasks = [];
 
-const phoneInput = document.getElementById('phoneNumber');
-const connectBtn = document.getElementById('connectBtn');
-const connectionStatus = document.getElementById('connectionStatus');
-const targetType = document.getElementById('targetType');
-const targetNumberInput = document.getElementById('targetNumber');
-const targetNumberGroup = document.getElementById('targetNumberGroup');
-const groupSelector = document.getElementById('groupSelector');
-const groupListContainer = document.getElementById('groupListContainer');
-const selectedGroupJid = document.getElementById('selectedGroupJid');
-const fetchGroupsBtn = document.getElementById('fetchGroupsBtn');
-const msgPrefix = document.getElementById('msgPrefix');
-const messageLines = document.getElementById('messageLines');
-const fileUpload = document.getElementById('fileUpload');
-const delaySec = document.getElementById('delaySec');
-const startBtn = document.getElementById('startBtn');
-const stopBotBtn = document.getElementById('stopBotBtn');
-const logContainer = document.getElementById('logContainer');
-const pairingCodeDisplay = document.getElementById('pairingCodeDisplay');
-const pairingCodeSpan = document.getElementById('pairingCode');
-const taskListEl = document.getElementById('taskList');
+// edit modal state
+let editTaskId = null;
+let editSelected = new Set();
+let editMembers = [];
 
-let isConnected = false;
-let taskLogs = {};
-
-targetType.addEventListener('change', function() {
-    if (this.value === 'group') {
-        groupSelector.style.display = 'block';
-        targetNumberGroup.style.display = 'none';
-    } else {
-        groupSelector.style.display = 'none';
-        targetNumberGroup.style.display = 'block';
-    }
-});
-targetType.dispatchEvent(new Event('change'));
-
-fileUpload.addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => { messageLines.value = ev.target.result; };
-    reader.readAsText(file);
-});
-
-fetchGroupsBtn.addEventListener('click', () => {
-    socket.emit('getGroups');
-    addLog('Fetching groups...', 'info');
-});
-
-socket.on('groupList', (groups) => {
-    groupListContainer.innerHTML = '';
-    if (!groups || groups.length === 0) {
-        groupListContainer.innerHTML = '<div style="padding:10px; color:#b0a0a5;">No groups found.</div>';
-        return;
-    }
-    groups.forEach(g => {
-        const div = document.createElement('div');
-        div.className = 'group-item';
-        div.textContent = `${g.subject} (${g.id})`;
-        div.dataset.jid = g.id;
-        div.addEventListener('click', function() {
-            document.querySelectorAll('.group-item').forEach(el => el.classList.remove('selected'));
-            this.classList.add('selected');
-            selectedGroupJid.value = this.dataset.jid;
-            addLog(`Selected: ${g.subject}`, 'info');
-        });
-        groupListContainer.appendChild(div);
-    });
-});
-
-socket.on('pairingCode', (code) => {
-    pairingCodeSpan.textContent = code;
-    pairingCodeDisplay.style.display = 'block';
-    addLog(`Pairing code: ${code}`, 'success');
-});
-
-socket.on('botStatus', (data) => {
-    if (data.connected) {
-        isConnected = true;
-        connectionStatus.textContent = '✅ Connected! Ab target select karke START dabao.';
-        connectionStatus.classList.add('connected');
-        connectBtn.textContent = '✅ Connected';
-        connectBtn.disabled = true;
-        startBtn.disabled = false;
-        stopBotBtn.style.display = 'inline-block';
-        phoneInput.disabled = true;
-    } else {
-        isConnected = false;
-        connectionStatus.textContent = '⚠️ Bot not connected. Pehle pairing karo.';
-        connectionStatus.classList.remove('connected');
-        connectBtn.textContent = '🔌 Connect & Pair';
-        connectBtn.disabled = false;
-        startBtn.disabled = true;
-        stopBotBtn.style.display = 'none';
-        phoneInput.disabled = false;
-    }
-});
-
-connectBtn.addEventListener('click', function() {
-    const phone = phoneInput.value.trim();
-    if (!phone) { addLog('Phone number daalo.', 'error'); return; }
-    connectBtn.disabled = true;
-    connectBtn.textContent = '⏳ Connecting...';
-    addLog(`Connecting for ${phone}...`, 'info');
-    socket.emit('connectBot', { phoneNumber: phone });
-});
-
-socket.on('log', (data) => addLog(data.message, data.type));
-
-function addLog(message, type = 'info') {
-    const div = document.createElement('div');
-    div.className = `log-entry log-${type}`;
-    const ts = new Date().toLocaleTimeString();
-    div.textContent = `[${ts}] ${message}`;
-    logContainer.appendChild(div);
-    logContainer.scrollTop = logContainer.scrollHeight;
-    while (logContainer.children.length > 300) logContainer.removeChild(logContainer.firstChild);
+// ---------- Utils ----------
+function log(msg, type='info'){
+  const box = document.getElementById('logs');
+  const time = new Date().toLocaleTimeString();
+  const div = document.createElement('div');
+  div.className = 'line';
+  div.innerHTML = `<span class="ts">${time}</span><span class="${type}">${escapeHtml(msg)}</span>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function fmtUptime(ms){
+  const s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600);
+  const m = Math.floor((s%3600)/60);
+  const sec = s%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+function setBotStatus(connected){
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  dot.classList.toggle('on', !!connected);
+  txt.textContent = connected ? 'Connected' : 'Disconnected';
 }
 
-startBtn.addEventListener('click', function() {
-    if (!isConnected) { addLog('Pehle bot connect karo!', 'error'); return; }
+// ---------- Bot ----------
+function connectBot(){
+  const phone = document.getElementById('phone').value.trim();
+  if(!phone){ log('Enter a phone number.', 'error'); return; }
+  socket.emit('connectBot', { phoneNumber: phone });
+  log('Connecting...', 'info');
+}
+function stopBot(){ socket.emit('stopBot'); log('Stop requested.', 'warn'); }
 
-    let targetJid = '';
-    if (targetType.value === 'number') {
-        const num = targetNumberInput.value.trim().replace(/[^0-9]/g, '');
-        if (!num) { addLog('Valid target number daalo.', 'error'); return; }
-        targetJid = `${num}@s.whatsapp.net`;
-    } else {
-        targetJid = selectedGroupJid.value.trim();
-        if (!targetJid) { addLog('Group select karo.', 'error'); return; }
-    }
+// ---------- Groups ----------
+function fetchGroups(){ socket.emit('getGroups'); }
 
-    const prefix = msgPrefix.value.trim() || '';
-    const lines = messageLines.value.split('\n').map(l => l.trim()).filter(Boolean);
-    if (lines.length === 0) { addLog('Kam se kam 1 message likho.', 'error'); return; }
-    const delay = parseInt(delaySec.value) || 5;
-
-    socket.emit('startTask', { targetJid, messages: lines, prefix, delay });
-    addLog('Task creation request sent...', 'info');
-});
-
-stopBotBtn.addEventListener('click', () => {
-    if (!confirm('Bot disconnect karna hai?')) return;
-    socket.emit('stopBot');
-});
-
-socket.on('taskCreated', (task) => addLog(`✅ Task created: ${task.id}`, 'success'));
-socket.on('taskList', (list) => renderTasks(list));
-socket.on('taskUpdate', (task) => {
-    const existing = document.querySelector(`[data-task-id="${task.id}"]`);
-    if (existing) updateTaskCard(existing, task);
-    else socket.emit('getTasks');
-});
-
-socket.on('taskLogBroadcast', ({ taskId, message, type, ts }) => {
-    if (!taskLogs[taskId]) taskLogs[taskId] = [];
-    taskLogs[taskId].push({ message, type, ts });
-    if (taskLogs[taskId].length > 100) taskLogs[taskId].shift();
-    const logsEl = document.querySelector(`[data-task-id="${taskId}"] .task-logs`);
-    if (logsEl && logsEl.classList.contains('open')) appendTaskLog(logsEl, { message, type, ts });
-});
-
-function appendTaskLog(el, { message, type, ts }) {
-    const div = document.createElement('div');
-    div.className = `log-${type}`;
-    const time = new Date(ts).toLocaleTimeString();
-    div.textContent = `[${time}] ${message}`;
-    el.appendChild(div);
-    el.scrollTop = el.scrollHeight;
-    while (el.children.length > 100) el.removeChild(el.firstChild);
+function populateGroupSelect(){
+  const sel = document.getElementById('groupSelect');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">-- Select a group --</option>' +
+    myGroups.map(g => `<option value="${escapeAttr(g.id)}">${escapeHtml(g.subject || '(no name)')}</option>`).join('');
+  if (current && myGroups.find(g => g.id === current)) sel.value = current;
 }
 
-function updateTaskCard(card, task) {
-    card.className = `task-card ${task.status}`;
-    const badge = card.querySelector('.task-badge');
-    badge.className = `task-badge badge-${task.status}`;
-    badge.textContent = task.status.toUpperCase();
-    card.querySelector('.stat-uptime').textContent = formatUptime(task.uptimeMs);
-    card.querySelector('.stat-sent').textContent = task.sentCount;
-    card.querySelector('.stat-round').textContent = task.roundCount;
-    const stopBtn = card.querySelector('.task-stop-btn');
-    if (stopBtn) stopBtn.disabled = task.status !== 'running';
-}
-
-function formatUptime(ms) {
-    const s = Math.floor(ms / 1000);
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-}
-
-function renderTasks(list) {
-    if (!list || list.length === 0) {
-        taskListEl.innerHTML = '<div style="color:#b0a0a5; font-size:13px; padding:10px;">No tasks yet.</div>';
-        return;
-    }
-    list.sort((a, b) => {
-        if (a.status === 'running' && b.status !== 'running') return -1;
-        if (a.status !== 'running' && b.status === 'running') return 1;
-        return b.startTime - a.startTime;
-    });
-
-    taskListEl.innerHTML = '';
-    list.forEach(task => {
-        const card = document.createElement('div');
-        card.className = `task-card ${task.status}`;
-        card.dataset.taskId = task.id;
-        card.innerHTML = `
-            <div class="task-header">
-                <span class="task-id">#${task.id}</span>
-                <span class="task-badge badge-${task.status}">${task.status.toUpperCase()}</span>
-            </div>
-            <div class="task-info">
-                <span>🎯 <b>${task.targetJid}</b></span>
-                <span>📤 Sent: <b class="stat-sent">${task.sentCount}</b></span>
-                <span>🔁 Round: <b class="stat-round">${task.roundCount}</b></span>
-                <span>⏱️ Uptime: <b class="stat-uptime">${formatUptime(task.uptimeMs)}</b></span>
-                <span>📄 Msgs: <b>${task.totalMessages}</b></span>
-            </div>
-            <div class="btn-group" style="margin-top:6px;">
-                <button class="btn btn-danger btn-sm task-stop-btn" data-id="${task.id}" ${task.status !== 'running' ? 'disabled' : ''}>⏹️ Stop Task</button>
-                <button class="btn btn-secondary btn-sm task-logs-btn" data-id="${task.id}">📜 Toggle Logs</button>
-            </div>
-            <div class="task-logs" data-logs-for="${task.id}"></div>
-        `;
-
-        card.querySelector('.task-stop-btn').addEventListener('click', function() {
-            const id = this.dataset.id;
-            if (!confirm(`Stop task ${id}?`)) return;
-            socket.emit('stopTask', { taskId: id });
-            addLog(`Stop requested for ${id}`, 'warn');
-        });
-
-        card.querySelector('.task-logs-btn').addEventListener('click', function() {
-            const logsEl = card.querySelector('.task-logs');
-            logsEl.classList.toggle('open');
-            if (logsEl.classList.contains('open') && logsEl.children.length === 0) {
-                const cached = taskLogs[task.id] || [];
-                cached.forEach(l => appendTaskLog(logsEl, l));
-                socket.emit('getTaskInfo', { taskId: task.id });
-            }
-        });
-
-        taskListEl.appendChild(card);
-    });
-}
-
-setInterval(() => {
-    document.querySelectorAll('.task-card.running').forEach(card => {
-        const uptimeEl = card.querySelector('.stat-uptime');
-        if (!uptimeEl) return;
-        const parts = uptimeEl.textContent.split(':').map(Number);
-        if (parts.length === 3) {
-            let [h, m, s] = parts;
-            s++;
-            if (s >= 60) { s = 0; m++; }
-            if (m >= 60) { m = 0; h++; }
-            uptimeEl.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+function renderGroups(){
+  const el = document.getElementById('groupList');
+  if(!myGroups.length){ el.innerHTML = '<div class="muted">No groups found.</div>'; return; }
+  el.innerHTML = myGroups.map(g => {
+    const locked = !!lockedMap[g.id];
+    return `
+      <div class="list-item">
+        <div class="info">
+          <div class="name">${escapeHtml(g.subject || '(no name)')}</div>
+          <div class="jid">${escapeHtml(g.id)}</div>
+        </div>
+        ${locked
+          ? `<span class="locked-tag">LOCKED</span>
+             <button class="danger" onclick="unlockGroup('${g.id}')">Unlock</button>`
+          : `<button class="success" onclick="lockGroup('${g.id}', '${escapeAttr(g.subject)}')">Lock</button>`
         }
-    });
-}, 1000);
+      </div>`;
+  }).join('');
+}
+function lockGroup(jid, name){ socket.emit('lockGroupName', { groupJid: jid, name }); }
+function unlockGroup(jid){ socket.emit('unlockGroupName', { groupJid: jid }); }
+function renderLocks(){
+  const el = document.getElementById('lockList');
+  const entries = Object.entries(lockedMap);
+  if(!entries.length){ el.innerHTML = '<div class="muted">No groups locked yet.</div>'; return; }
+  el.innerHTML = entries.map(([jid, v]) => `
+    <div class="list-item">
+      <div class="info">
+        <div class="name">🔒 ${escapeHtml(v.name)}</div>
+        <div class="jid">${escapeHtml(jid)}</div>
+      </div>
+      <button class="danger" onclick="unlockGroup('${jid}')">Unlock</button>
+    </div>
+  `).join('');
+}
 
-socket.on('taskInfo', (info) => {
-    if (info.error) return;
-    const logsEl = document.querySelector(`[data-logs-for="${info.taskId}"]`);
-    if (logsEl && info.logs) {
-        logsEl.innerHTML = '';
-        info.logs.forEach(l => appendTaskLog(logsEl, l));
+// ---------- Group members (for new task) ----------
+function onGroupSelect(){
+  const jid = document.getElementById('groupSelect').value;
+  if (!jid) {
+    document.getElementById('membersSection').style.display = 'none';
+    currentGroupMembers = [];
+    selectedMembers.clear();
+    return;
+  }
+  document.getElementById('targetJid').value = jid;
+  socket.emit('getGroupMembers', { groupJid: jid });
+  log('Loading members...', 'info');
+}
+
+function renderMembers(filterText=''){
+  const el = document.getElementById('membersList');
+  document.getElementById('totalMembers').textContent = currentGroupMembers.length;
+  document.getElementById('memberCount').textContent = selectedMembers.size;
+
+  if (!currentGroupMembers.length){ el.innerHTML = '<div class="muted">No members found.</div>'; return; }
+
+  const q = (filterText || '').trim().toLowerCase();
+  const filtered = q
+    ? currentGroupMembers.filter(m =>
+        (m.name || '').toLowerCase().includes(q) || (m.number || '').includes(q))
+    : currentGroupMembers;
+
+  if (!filtered.length){ el.innerHTML = '<div class="muted">No matches.</div>'; return; }
+
+  el.innerHTML = filtered.map(m => {
+    const checked = selectedMembers.has(m.jid) ? 'checked' : '';
+    const adminTag = m.admin
+      ? `<span class="admin-tag">${m.admin === 'superadmin' ? 'SUPER' : 'ADMIN'}</span>` : '';
+    return `
+      <div class="member-item">
+        <input type="checkbox" data-jid="${escapeHtml(m.jid)}" ${checked}
+               onchange="toggleMember(this.getAttribute('data-jid'), this.checked)" />
+        <div class="info">
+          <div class="name">${escapeHtml(m.name || '(no name)')}${adminTag}</div>
+          <div class="num">+${escapeHtml(m.number || 'unknown')}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+function filterMembers(){ renderMembers(document.getElementById('memberSearch').value); }
+function toggleMember(jid, checked){
+  if (checked) selectedMembers.add(jid); else selectedMembers.delete(jid);
+  document.getElementById('memberCount').textContent = selectedMembers.size;
+}
+function selectAllMembers(){
+  for (const m of currentGroupMembers) selectedMembers.add(m.jid);
+  renderMembers(document.getElementById('memberSearch').value);
+}
+function deselectAllMembers(){
+  selectedMembers.clear();
+  renderMembers(document.getElementById('memberSearch').value);
+}
+
+// ---------- File upload ----------
+function loadMsgFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const content = e.target.result;
+    let messages = [];
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.json')) {
+      try {
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed)) messages = parsed.map(String);
+        else if (parsed && Array.isArray(parsed.messages)) messages = parsed.messages.map(String);
+        else { log('JSON must be array or {messages:[]}', 'error'); return; }
+      } catch (err) { log('JSON parse error: ' + err.message, 'error'); return; }
+    } else {
+      messages = content.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     }
-});
+    if (!messages.length) { log('File has no valid messages.', 'warn'); return; }
+    document.getElementById('messages').value = messages.join('\n');
+    log(`Loaded ${messages.length} messages from "${file.name}"`, 'success');
+  };
+  reader.readAsText(file);
+}
+function clearFile(){
+  document.getElementById('msgFile').value = '';
+  document.getElementById('messages').value = '';
+  log('Messages cleared.', 'info');
+}
 
-addLog('✅ RAJ MISHRA Bot Controller ready.', 'success');
+// ---------- Tasks ----------
+function startTask(){
+  const targetJid = document.getElementById('targetJid').value.trim();
+  const prefix = document.getElementById('prefix').value;
+  const raw = document.getElementById('messages').value.trim();
+  const delaySec = parseInt(document.getElementById('delaySec').value) || 5;
+  if(!targetJid){ log('Target JID required.', 'error'); return; }
+  const messages = raw.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!messages.length){ log('Enter at least one message.', 'error'); return; }
+
+  socket.emit('startTask', {
+    targetJid, messages, prefix, delay: delaySec,
+    mentions: Array.from(selectedMembers)
+  });
+}
+
+function renderTaskHtml(t){
+  const actions = [];
+  if (t.status === 'running') {
+    actions.push(`<button class="danger mini-btn" onclick="stopTask('${t.id}')">⏸ Pause</button>`);
+  } else if (t.status === 'paused') {
+    actions.push(`<button class="success mini-btn" onclick="resumeTask('${t.id}')">▶ Resume</button>`);
+    actions.push(`<button class="ghost mini-btn" onclick="restartTask('${t.id}')">🔄 Restart</button>`);
+    actions.push(`<button class="danger mini-btn" onclick="deleteTask('${t.id}')">🗑 Delete</button>`);
+  }
+  if (t.isGroup) {
+    actions.push(`<button class="ghost mini-btn" onclick="openEditMentions('${t.id}')">✏️ Edit Mentions</button>`);
+  }
+
+  const uptime = fmtUptime(t.uptimeMs || 0);
+  const running = t.status === 'running' ? '1' : '0';
+
+  return `
+    <div class="task" data-task-id="${t.id}">
+      <div class="head">
+        <span class="id">${t.id}</span>
+        <span class="status ${t.status}">${t.status}</span>
+      </div>
+      <div class="meta">→ ${escapeHtml(t.targetJid)}${t.mentionCount ? ` • @${t.mentionCount} mentions` : ''}</div>
+      <div class="meta">Sent: ${t.sentCount} | Round: ${t.roundCount} | Msg ${t.currentIndex}/${t.totalMessages}</div>
+      <div class="meta">Uptime: <span class="task-uptime" 
+        data-base="${t.uptimeMs || 0}" data-sync-at="${Date.now()}" 
+        data-running="${running}">${uptime}</span></div>
+      <div class="task-actions">${actions.join('')}</div>
+    </div>`;
+}
+
+function renderTasks(list){
+  allTasks = list || [];
+  const el = document.getElementById('taskList');
+  if(!allTasks.length){ el.innerHTML = '<div class="muted">No tasks yet.</div>'; return; }
+  el.innerHTML = allTasks.map(renderTaskHtml).join('');
+}
+
+function updateOneTask(t){
+  const idx = allTasks.findIndex(x => x.id === t.id);
+  if (idx >= 0) allTasks[idx] = t; else allTasks.push(t);
+  const existing = document.querySelector(`[data-task-id="${t.id}"]`);
+  if (existing) {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = renderTaskHtml(t);
+    existing.replaceWith(wrapper.firstElementChild);
+  } else {
+    const el = document.getElementById('taskList');
+    if (el.querySelector('.muted')) el.innerHTML = '';
+    el.insertAdjacentHTML('afterbegin', renderTaskHtml(t));
+  }
+}
+
+function stopTask(id){ socket.emit('stopTask', { taskId: id }); }
+function resumeTask(id){ socket.emit('resumeTask', { taskId: id }); }
+function restartTask(id){
+  if (!confirm('Restart task from beginning? Uptime will reset to 0.')) return;
+  socket.emit('restartTask', { taskId: id });
+}
+function deleteTask(id){
+  if (!confirm('Delete this task permanently?')) return;
+  socket.emit('deleteTask', { taskId: id });
+}
+
+// ---------- Edit mentions modal ----------
+function openEditMentions(taskId){
+  const task = allTasks.find(t => t.id === taskId);
+  if (!task) return;
+  if (!task.isGroup) { log('Mentions only for groups.', 'warn'); return; }
+  editTaskId = taskId;
+  editSelected = new Set(task.mentions || []);
+  document.getElementById('editMentionsTitle').textContent = `Edit Mentions — ${taskId}`;
+  document.getElementById('editMentionsBody').innerHTML = '<div class="muted">Loading members...</div>';
+  document.getElementById('editMentionsModal').style.display = 'flex';
+
+  socket.emit('getGroupMembers', { groupJid: task.targetJid }, (data) => {
+    if (!data || !data.members) {
+      document.getElementById('editMentionsBody').innerHTML = '<div class="muted">Failed to load members.</div>';
+      return;
+    }
+    editMembers = data.members;
+    renderEditBody();
+  });
+}
+
+function renderEditBody(){
+  const body = document.getElementById('editMentionsBody');
+  body.innerHTML = `
+    <div style="margin-bottom:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button class="ghost mini-btn" onclick="editSelectAll()">✔ Select All</button>
+      <button class="ghost mini-btn" onclick="editDeselectAll()">✘ Deselect All</button>
+      <span class="muted">(<span id="editCount">${editSelected.size}</span> / ${editMembers.length})</span>
+    </div>
+    <div class="list" style="max-height:340px;">
+      ${editMembers.map(m => {
+        const checked = editSelected.has(m.jid) ? 'checked' : '';
+        const adminTag = m.admin
+          ? `<span class="admin-tag">${m.admin === 'superadmin' ? 'SUPER' : 'ADMIN'}</span>` : '';
+        return `
+          <div class="member-item">
+            <input type="checkbox" ${checked}
+                   onchange="editToggle('${escapeAttr(m.jid)}', this.checked)" />
+            <div class="info">
+              <div class="name">${escapeHtml(m.name || '(no name)')}${adminTag}</div>
+              <div class="num">+${escapeHtml(m.number || 'unknown')}</div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function editToggle(jid, checked){
+  if (checked) editSelected.add(jid); else editSelected.delete(jid);
+  document.getElementById('editCount').textContent = editSelected.size;
+}
+function editSelectAll(){
+  for (const m of editMembers) editSelected.add(m.jid);
+  renderEditBody();
+}
+function editDeselectAll(){
+  editSelected.clear();
+  renderEditBody();
+}
+function closeEditMentions(){
+  document.getElementById('editMentionsModal').style.display = 'none';
+  editTaskId = null;
+  editSelected.clear();
+  editMembers = [];
+}
+function saveEditMentions(){
+  if (!editTaskId) return;
+  socket.emit('updateTaskMentions', {
+    taskId: editTaskId,
+    mentions: Array.from(editSelected)
+  });
+  closeEditMentions();
+}
+
+// ---------- Live uptime ticker ----------
+setInterval(() => {
+  document.querySelectorAll('.task-uptime').forEach(el => {
+    const base = parseInt(el.dataset.base) || 0;
+    const syncAt = parseInt(el.dataset.syncAt) || Date.now();
+    const running = el.dataset.running === '1';
+    const ms = base + (running ? Date.now() - syncAt : 0);
+    el.textContent = fmtUptime(ms);
+  });
+}, 500);
+
+// ---------- Socket events ----------
+socket.on('log', d => log(d.message, d.type || 'info'));
+socket.on('botStatus', d => setBotStatus(d.connected));
+socket.on('pairingCode', code => {
+  document.getElementById('pairingBox').style.display = 'block';
+  document.getElementById('pairingCode').textContent = code;
+  log('Pairing code: ' + code, 'success');
+});
+socket.on('groupList', list => {
+  myGroups = list || [];
+  renderGroups();
+  populateGroupSelect();
+  log(`Loaded ${myGroups.length} groups.`, 'success');
+});
+socket.on('groupMembers', data => {
+  currentGroupMembers = data.members || [];
+  selectedMembers.clear();
+  renderMembers();
+  document.getElementById('memberSearch').value = '';
+  document.getElementById('membersSection').style.display = 'block';
+  log(`Loaded ${currentGroupMembers.length} members from "${data.groupSubject || ''}"`, 'success');
+});
+socket.on('lockList', list => {
+  lockedMap = {};
+  for(const l of (list||[])) lockedMap[l.jid] = { name: l.name };
+  renderGroups();
+  renderLocks();
+});
+socket.on('lockAdded', d => log(`🔒 Locked "${d.name}"`, 'success'));
+socket.on('lockRemoved', d => log(`🔓 Unlocked ${d.jid}`, 'info'));
+socket.on('lockTriggered', d => log(`⚠️ Name change detected: "${d.attempted}" → reverting to "${d.expected}"`, 'warn'));
+socket.on('lockReverted', d => log(`✅ Reverted ${d.jid} → "${d.name}"`, 'success'));
+socket.on('taskList', list => renderTasks(list));
+socket.on('taskUpdate', t => updateOneTask(t));
+socket.on('taskCreated', t => log(`Task ${t.id} created.`, 'success'));
+socket.on('taskMentionsUpdated', d => log(`Mentions updated for ${d.taskId}: ${d.mentionCount} people`, 'success'));
+socket.on('taskLogBroadcast', d => log(`[${d.taskId}] ${d.message}`, d.type || 'info'));
+
+// initial
+socket.emit('getTasks');
+socket.emit('getGroupLocks');
 </script>
 </body>
 </html>
