@@ -1,15 +1,17 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
+
+// ✅ Defensive import — agar makeCacheableSignalKeyStore available na ho to skip
+const baileys = require('@whiskeysockets/baileys');
+const makeWASocket = baileys.default || baileys.makeWASocket;
 const { 
-    default: makeWASocket, 
     useMultiFileAuthState, 
     fetchLatestBaileysVersion, 
     delay,
-    makeCacheableSignalKeyStore,
-    DisconnectReason
-} = require('@whiskeysockets/baileys');
-const { keepAlive } = require('baileys-keep-alive');
+    makeCacheableSignalKeyStore
+} = baileys;
+
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
@@ -33,7 +35,6 @@ const START_TIME = Date.now();
 let sock = null;
 let botActive = false;
 let pairingRequested = false;
-let keepAliveController = null;
 
 // Task registry
 const tasks = new Map();
@@ -159,7 +160,7 @@ setInterval(backupSession, 6 * 60 * 60 * 1000);
 setTimeout(backupSession, 60 * 1000);
 
 // ================================================================
-//                WhatsApp Bot Logic (Stable)
+//                WhatsApp Bot Logic
 // ================================================================
 async function startBot(phoneNumber, socketId, autoRetry = true) {
     if (sock) {
@@ -174,36 +175,31 @@ async function startBot(phoneNumber, socketId, autoRetry = true) {
 
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
     const { version } = await fetchLatestBaileysVersion();
-
     const logger = pino({ level: 'silent' });
 
-    // ✅ Production recommended: cache Signal keys in memory
-    const sockConfig = {
+    // ✅ Defensive: cache signal keys if available (production recommended), else fall back
+    let keysStore = state.keys;
+    try {
+        if (typeof makeCacheableSignalKeyStore === 'function') {
+            keysStore = makeCacheableSignalKeyStore(state.keys, logger);
+        }
+    } catch (e) {
+        // silently fallback to plain keys
+        keysStore = state.keys;
+    }
+
+    sock = makeWASocket({
         version,
         logger,
         printQRInTerminal: false,
         auth: {
             creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, logger),
+            keys: keysStore
         },
         browser: ["Ubuntu", "Chrome", "20.0.0"]
-    };
-
-    sock = makeWASocket(sockConfig);
-    pairingRequested = false;
-
-    // ✅ Keep-alive: auto reconnect + heartbeat
-    if (keepAliveController) {
-        try { keepAliveController.stop(); } catch (e) {}
-        keepAliveController = null;
-    }
-    keepAliveController = keepAlive(sock, {
-        reconnectFactory: async () => {
-            return makeWASocket(sockConfig);
-        },
-        heartbeat: { enabled: true, intervalMs: 30000 },
-        logger: { info: () => {}, warn: () => {}, error: () => {} }
     });
+
+    pairingRequested = false;
 
     sock.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect } = update;
@@ -227,12 +223,20 @@ async function startBot(phoneNumber, socketId, autoRetry = true) {
         if (connection === 'close') {
             clearLockTimers();
             const statusCode = lastDisconnect?.error?.output?.statusCode;
-            // Keep-alive handles reconnect automatically; we only handle loggedOut
-            if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
-                emitLog('[-] Session expired/logged out. Delete "session" folder and reconnect.', 'error');
+            if (statusCode !== 401 && autoRetry) {
+                emitLog('[-] Network lost. Reconnecting in 3s...', 'warn');
                 sock = null;
                 botActive = false;
-                if (keepAliveController) { try { keepAliveController.stop(); } catch (e) {} keepAliveController = null; }
+                io.emit('botStatus', { connected: false });
+                await delay(3000);
+                // Only retry if no other connection has been established meanwhile
+                if (!sock) {
+                    startBot(phoneNumber, socketId, true);
+                }
+            } else if (statusCode === 401) {
+                emitLog('[-] Session expired, delete "session" folder.', 'error');
+                sock = null;
+                botActive = false;
                 io.emit('botStatus', { connected: false });
             }
         } else if (connection === 'open') {
@@ -398,7 +402,6 @@ process.on('SIGINT', async () => {
     for (const t of tasks.values()) t.loopRunning = false;
     clearLockTimers();
     backupSession();
-    if (keepAliveController) { try { keepAliveController.stop(); } catch (e) {} }
     if (sock) { try { sock.end(undefined); } catch (e) {} }
     await delay(500);
     process.exit(0);
@@ -647,7 +650,6 @@ io.on('connection', (socket) => {
     socket.on('stopBot', () => {
         for (const t of tasks.values()) t.loopRunning = false;
         clearLockTimers();
-        if (keepAliveController) { try { keepAliveController.stop(); } catch (e) {} keepAliveController = null; }
         try { if (sock) sock.end(undefined); } catch (e) {}
         sock = null;
         botActive = false;
